@@ -1,0 +1,53 @@
+name: k8s-pr6
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  scale-nginx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: minikube start
+        uses: medyagh/setup-minikube@latest
+
+      - name: versions and nodes
+        run: |
+          minikube version
+          kubectl version --client
+          kubectl get nodes -o wide
+
+      - name: create deployment and service
+        run: |
+          kubectl apply -f k8s/nginx-deployment.yaml
+          kubectl apply -f k8s/nginx-service.yaml
+          kubectl rollout status deployment nginx-lavrov --timeout=180s
+          kubectl get deployments
+          kubectl get pods -o wide
+          kubectl get services
+
+      - name: scale to 3
+        run: |
+          kubectl scale deployment nginx-lavrov --replicas=3
+          kubectl rollout status deployment nginx-lavrov --timeout=180s
+          kubectl get deployment nginx-lavrov
+          kubectl get pods -o wide
+
+      - name: check service
+        run: |
+          URL=$(minikube service nginx-lavrov --url)
+          echo "$URL"
+          curl -s "$URL" | grep -i "<title>"
+
+      - name: scale to 1
+        run: |
+          kubectl scale deployment nginx-lavrov --replicas=1
+          kubectl get pods
+          sleep 25
+          kubectl get deployment nginx-lavrov
+          kubectl get pods -o wide
+
+      - name: describe deployment
+        run: kubectl describe deployment nginx-lavrov | sed -n '1,40p'

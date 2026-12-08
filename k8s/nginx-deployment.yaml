@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-lavrov
+  labels:
+    app: nginx-lavrov
+    owner: lavrov-z41
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-lavrov
+  template:
+    metadata:
+      labels:
+        app: nginx-lavrov
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
