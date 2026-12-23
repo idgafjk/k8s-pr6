@@ -25,3 +25,12 @@ kubectl scale deployment nginx-lavrov --replicas=1
 kubectl get pods -o wide
 minikube service nginx-lavrov --url
 ```
+
+## Скріншоти
+
+Кластер запускався у GitHub Actions (`.github/workflows/minikube.yml`), вивід команд узято з журналу запуску.
+
+![Створення, 1 репліка](screenshots/create.png)
+![Масштабування до 3](screenshots/up.png)
+![Масштабування до 1](screenshots/down.png)
+![Події Deployment](screenshots/events.png)
